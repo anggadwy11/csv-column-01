@@ -37,8 +37,15 @@ function countFields(data) {
 function main() {
   const inputDir = fs.existsSync("/input") ? "/input" : "input";
   const outputDir = fs.existsSync("/output") ? "/output" : "output";
-  const names = fs.readdirSync(inputDir).sort();
+  const names = fs
+    .readdirSync(inputDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name)
+    .sort();
   const name = names.find((n) => n.endsWith(".in")) || names[0];
+  if (!name) {
+    throw new Error("no input file in " + inputDir);
+  }
   const data = fs.readFileSync(path.join(inputDir, name));
   const counts = countFields(data);
   fs.mkdirSync(outputDir, { recursive: true });
